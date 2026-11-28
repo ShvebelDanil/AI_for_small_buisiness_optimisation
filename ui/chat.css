@@ -1,0 +1,28 @@
+/* Оформление страницы чата. Стили привязаны к ключам элементов (key= в app.py дает класс .st-key-<ключ>). */
+
+/* Узкая колонка по центру, как в современных чатах */
+.st-key-chat-col, .st-key-chat-input { margin-left: auto; margin-right: auto; align-self: center; }
+
+/* Пустой чат: приветствие и кнопки-подсказки по центру экрана */
+.st-key-chat-welcome { margin-top: 16vh; text-align: center; }
+.st-key-chat-welcome h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 600 !important;
+  font-size: 3.4rem !important; text-align: center; padding-bottom: .4rem;
+}
+.st-key-chat-welcome p { font-size: 1.15rem; text-align: center; opacity: .75; }
+.st-key-chat-actions { margin-top: 1.6rem; }
+.st-key-chat-actions button { padding: .6rem 1.3rem; background: #fffaf2; border: 1px solid #dcc7a8; }
+.st-key-chat-actions button p { font-size: 1.02rem; opacity: 1; }
+.st-key-chat-actions button:hover { border-color: #c9772b; background: #fff; }
+.st-key-chat-hint p { font-size: .88rem; opacity: .55; margin-top: 1.2rem; }
+
+/* Сообщения: крупный текст, клиент справа в "пузыре", ответы бота без рамки */
+[class*="st-key-msg-"] p { font-size: 1.14rem; line-height: 1.65; }
+[class*="st-key-msg-user-"] { margin: .9rem 0 .5rem; }
+[class*="st-key-msg-user-"] [data-testid="stMarkdownContainer"] {
+  background: #f1e4d0; border-radius: 18px 18px 4px 18px; padding: .7rem 1.15rem; max-width: 34rem;
+}
+[class*="st-key-msg-bot-"] { margin-bottom: .6rem; }
+
+/* Поле ввода */
+.st-key-chat-input textarea { font-size: 1.1rem; }

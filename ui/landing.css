@@ -1,0 +1,61 @@
+/* Шрифт заголовков Cormorant Garamond подключен в .streamlit/config.toml, основной текст набран шрифтом Streamlit */
+/* Убираем рамки Streamlit, чтобы секции шли на всю ширину окна */
+[data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
+[data-testid="stMainBlockContainer"] { padding: 0 !important; max-width: none !important; }
+[data-testid="stVerticalBlock"] { gap: 0 !important; }
+
+.lp { color: #fbf5ec; }
+.lp * { box-sizing: border-box; }
+/* !important: иначе Streamlit подставляет заголовкам свой шрифт и жирность */
+.lp h1, .lp h2, .lp h3 { font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 600 !important; margin: 0; padding: 0; color: inherit; }
+
+/* Фон закреплен относительно окна: при прокрутке следующая секция "наезжает" и фотография сменяется */
+.lp section {
+  min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 4.5rem 1.5rem; background-size: cover; background-position: center; background-attachment: fixed;
+  scroll-snap-align: start;
+}
+/* На сенсорных экранах кадры "примагничиваются" средствами браузера, для мыши и клавиатуры это делает landing.js */
+@media (hover: none) { [data-testid="stMain"] { scroll-snap-type: y proximity; } }
+.lp .hero  { background-image: linear-gradient(rgba(38,20,8,.50), rgba(38,20,8,.72)), url('/app/static/hero.jpg'); text-align: center; position: relative; }
+.lp .about { background-image: linear-gradient(rgba(38,20,8,.70), rgba(38,20,8,.70)), url('/app/static/about.jpg'); }
+.lp .cta   { background-image: linear-gradient(rgba(38,20,8,.66), rgba(38,20,8,.84)), url('/app/static/cta.jpg'); text-align: center; }
+
+.lp nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: flex-end; gap: 2rem; padding: 1.6rem 2.5rem; }
+.lp nav a { color: #fbf5ec; text-decoration: none; font-size: .95rem; letter-spacing: .04em; opacity: .85; }
+.lp nav a:hover { opacity: 1; border-bottom: 1px solid #e3a55c; }
+
+.lp .eyebrow { text-transform: uppercase; letter-spacing: .32em; font-size: .8rem; color: #e9b676; margin-bottom: 1.4rem; }
+.lp .hero h1 { font-size: clamp(3rem, 8.5vw, 7rem); line-height: 1; letter-spacing: .01em; text-shadow: 0 2px 30px rgba(0,0,0,.35); }
+.lp .lead { max-width: 40rem; margin: 1.8rem auto 0; font-size: 1.15rem; line-height: 1.65; opacity: .92; }
+.lp .scroll { position: absolute; bottom: 2rem; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; opacity: .7; }
+.lp .scroll::after { content: ''; display: block; width: 1px; height: 2.6rem; background: #e9b676; margin: .7rem auto 0; }
+
+.lp .about h2, .lp .cta h2 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1.1; text-align: center; }
+.lp .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.4rem; width: 100%; max-width: 68rem; margin-top: 2rem; }
+.lp .card { background: rgba(251,245,236,.94); color: #2b1a10; border-radius: 14px; padding: 1.5rem 1.8rem; box-shadow: 0 18px 50px rgba(0,0,0,.28); }
+.lp .card h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; font-weight: 600; margin: 0 0 1rem; padding: 0; color: #9a5417; }
+.lp .card p { margin: 0 0 .8rem; line-height: 1.6; font-size: .98rem; }
+.lp .row { display: flex; align-items: baseline; gap: .6rem; padding: .32rem 0; font-size: .98rem; }
+.lp .row i { flex: 1; border-bottom: 1px dotted #b99a78; transform: translateY(-.25em); }
+.lp .row b { font-weight: 700; white-space: nowrap; }
+.lp .row .off { font-weight: 500; color: #9a5417; }
+
+.lp .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 3.5rem; margin: 2.2rem 0; }
+.lp .stats div { font-size: .9rem; opacity: .85; max-width: 12rem; line-height: 1.4; }
+.lp .stats strong { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3.4rem; font-weight: 600; color: #e9b676; line-height: 1.1; }
+.lp .button {
+  display: inline-block; padding: 1.3rem 4.2rem; border-radius: 999px; background: #d98a3a; color: #fff !important;
+  font-size: 1.3rem; font-weight: 700; letter-spacing: .03em; text-decoration: none !important;
+  box-shadow: 0 14px 40px rgba(217,138,58,.45); transition: transform .15s, background .15s;
+}
+.lp .button:hover { background: #e79a4a; transform: translateY(-2px); }
+.lp .note { margin-top: 1.4rem; font-size: .85rem; opacity: .7; }
+.lp footer { background: #1d1009; color: #b8a48d; font-size: .78rem; text-align: center; padding: 1.4rem 1rem; line-height: 1.6; }
+.lp footer a { color: #d7bd9c; }
+
+@media (max-width: 800px) {
+  .lp section { background-attachment: scroll; padding: 5rem 1rem; }  /* на телефонах закрепленный фон не работает */
+  .lp nav { justify-content: center; padding: 1.2rem 1rem; gap: 1.2rem; }
+  .lp .stats { gap: 2rem; }
+}
