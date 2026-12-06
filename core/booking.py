@@ -79,6 +79,10 @@ def booking_agent(llm: LLMProvider, storage: Storage, profile: dict, state: dict
         elif from_model or state.get("expects") == key:
             problem = messages[f"{key}_invalid"]  # номер неполный, либо бот спросил телефон, а в ответе его нет
 
+    # "Когда можно подойти?": модель иногда цитирует этот вопрос как слова о дне или времени.
+    # Это не неразборчивая дата, а просьба показать свободное время, поэтому ошибку не выдаем.
+    asks_slots = AVAILABILITY.search(text)
+
     # Время: "14:30" и "в 10" разбирает код, остальное ("полпятого вечера") переводит модель, а мы проверяем формат
     explicit, junk = explicit_time(text)
     by_words = None if junk else resolve_time(str(data.get("time_words") or ""))
@@ -91,7 +95,7 @@ def booking_agent(llm: LLMProvider, storage: Storage, profile: dict, state: dict
             del values["time"]
     if junk and not explicit:
         values.pop("time", None)  # "12:333333": не угадываем, что имелось в виду
-    if "time" not in values and (junk or filled(data.get("time_words"))):
+    if "time" not in values and (junk or (filled(data.get("time_words")) and not asks_slots)):
         problem = problem or messages["time_invalid"]
 
     # День: по словам клиента считает код (модель в этом ошибается), ответ модели берем, только если код не разобрал
@@ -108,7 +112,7 @@ def booking_agent(llm: LLMProvider, storage: Storage, profile: dict, state: dict
             values["date"] = date.fromisoformat(values["date"]).isoformat()
         except ValueError:
             del values["date"]
-    if "date" not in values and filled(data.get("date_words")):
+    if "date" not in values and filled(data.get("date_words")) and not asks_slots:
         problem = problem or messages["date_invalid"]
 
     # Бот спросил поле с пометкой accept_answer (имя), а модель его не выделила: берем ответ клиента как есть.
@@ -140,7 +144,6 @@ def booking_agent(llm: LLMProvider, storage: Storage, profile: dict, state: dict
     state["expects"] = missing[0]  # какого поля ждем в следующем сообщении, даже если сейчас сообщаем о проблеме
     parts = []
     slots_text = None
-    asks_slots = AVAILABILITY.search(text)
     if described or ("?" in text and not asks_slots and not rejected):
         parts.append(write_reply(llm, profile, "booking_reply", "\n".join(history), text))
     if asks_slots:

@@ -1,5 +1,7 @@
 """Адаптер локальной модели через HTTP API Ollama."""
 import json
+import sys
+import urllib.error
 import urllib.request
 
 
@@ -26,7 +28,17 @@ class OllamaProvider:
             data=json.dumps(body).encode("utf-8"),
             headers={"Content-Type": "application/json"},
         )
-        with urllib.request.urlopen(request, timeout=300) as response:
-            data = json.loads(response.read())
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:
+                data = json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            text = error.read().decode("utf-8", "replace")
+            if "repeat limit" in text:
+                # Ollama с версии 0.40 обрывает ответ, если модель зациклилась на одном токене.
+                # Считаем это пустым ответом: агенты с ним справляются (переспрашивают или пропускают комментарий).
+                print(f"Ollama: модель зациклилась, ответ пустой ({text})", file=sys.stderr)
+                return ""
+            # без текста ошибки от Ollama причину не понять: "HTTP Error 500" ничего не говорит
+            raise RuntimeError(f"Ollama {error.code}: {text}") from error
         self.tokens_used += data.get("prompt_eval_count", 0) + data.get("eval_count", 0)
         return data["message"]["content"]

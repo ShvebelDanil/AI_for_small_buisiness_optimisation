@@ -270,4 +270,11 @@ assert bot.handle("f1", "а какое еще время свободно?") == 
 assert "Ближайшее свободное время" not in "".join(storage.load_session("f1")["history"])  # в историю для модели перечень дней не попадает
 assert "Записал вас" in bot.handle("f1", "Данил, 89991234567")
 assert storage.get_records("booking")[-1]["client_name"] == "Данил"
+
+# "Когда можно подойти?" модель процитировала как день и время: показываем свободное время, а не "Не понял, на какой день"
+bot, storage = make("booking", '{"device": "ноутбук", "problem": "не включается", "date_words": "Когда можно подойти", "time_words": "когда"}',
+                    "Возможно, дело в контроллере питания.")
+reply = bot.handle("w1", "Ноутбук не включается после разрядки. Когда можно подойти?")
+assert "Ближайшее свободное время: 13 ноября" in reply and reply.endswith("В какой день вам удобно подойти?"), reply
+assert "Не понял" not in reply and storage.load_session("w1")["asking"] == "date"
 print("ok")

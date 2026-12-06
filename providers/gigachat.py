@@ -7,6 +7,7 @@ import json
 import os
 import ssl
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -14,6 +15,7 @@ from pathlib import Path
 
 TOKEN_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
 CHAT_URL = "https://api.giga.chat/v1/chat/completions"
+RETRIES = 3
 
 # Руб. за 1000 токенов: (входные, сгенерированные).
 # С 1 ноября 2026 Сбер не продает новые пакеты, GigaChat для бизнеса продается на cloud.ru:
@@ -73,6 +75,17 @@ class GigaChatProvider:
         return self.token
 
     def _post(self, url: str, body: bytes, headers: dict) -> dict:
+        """Зависший запрос или ошибку сервера (таймаут, 429, 5xx) повторяем: на 100 диалогах один сбой случается.
+        Время повтора попадает в замер времени ответа, клиент бы его тоже ждал."""
         request = urllib.request.Request(url, data=body, headers={**headers, "Accept": "application/json"})
-        with urllib.request.urlopen(request, timeout=120, context=self.ssl) as response:
-            return json.loads(response.read())
+        for attempt in range(RETRIES):
+            try:
+                with urllib.request.urlopen(request, timeout=60, context=self.ssl) as response:
+                    return json.loads(response.read())
+            except urllib.error.HTTPError as error:
+                if error.code != 429 and error.code < 500 or attempt == RETRIES - 1:
+                    raise  # неверный ключ или запрос повтор не исправит
+            except (TimeoutError, urllib.error.URLError):
+                if attempt == RETRIES - 1:
+                    raise
+            time.sleep(2 ** attempt)
