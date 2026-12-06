@@ -4,7 +4,6 @@ import urllib.request
 
 
 class OllamaProvider:
-    price_per_1k_tokens = 0.0  # руб.: модель работает на своем железе
     sends_data_out = False     # тексты клиентов не покидают компьютер сервиса
 
     def __init__(self, model: str, host: str = "http://127.0.0.1:11434"):
@@ -12,6 +11,7 @@ class OllamaProvider:
         self.model = model
         self.url = host.rstrip("/") + "/api/chat"
         self.tokens_used = 0
+        self.rub_spent = 0.0  # модель работает на своем железе, за запросы не платим
 
     def chat(self, messages: list[dict], temperature: float = 0.0) -> str:
         body = {

@@ -36,6 +36,8 @@ with open(args.data, encoding="utf-8") as f:
 
 llm.chat([{"role": "user", "content": "привет"}])  # прогрев: загрузка модели в память не должна попасть в замер
 llm.tokens_used = 0
+if llm.rub_spent is not None:
+    llm.rub_spent = 0.0
 
 
 def has_any(value: str, keywords: list[str]) -> bool:
@@ -92,7 +94,8 @@ results = {
     "2_booking_success_%": round(100 * bookings_ok / len(booking_cases), 1),
     "2_by_field_%": {key: round(100 * ok / len(booking_cases), 1) for key, ok in field_ok.items()},
     "3_avg_reply_time_s": round(sum(reply_times) / len(reply_times), 2),
-    "4_cost_per_1000_requests_rub": round(tokens_per_request * llm.price_per_1k_tokens, 2),
+    # None: у модели нет публичной цены, стоимость посчитать нельзя
+    "4_cost_per_1000_requests_rub": None if llm.rub_spent is None else round(llm.rub_spent / n * 1000, 2),
     "4_tokens_per_request": round(tokens_per_request),
     "5_sends_client_data_out": llm.sends_data_out,
 }

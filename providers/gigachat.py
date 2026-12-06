@@ -15,22 +15,30 @@ from pathlib import Path
 TOKEN_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
 CHAT_URL = "https://api.giga.chat/v1/chat/completions"
 
-# Руб. за 1000 токенов по пакетам для физлиц с 01.09.2026 (с НДС):
+# Руб. за 1000 токенов: (входные, сгенерированные).
+# С 1 ноября 2026 Сбер не продает новые пакеты, GigaChat для бизнеса продается на cloud.ru:
+# https://cloud.ru/products/evolution-ai-factory/catalog-foundation-models (декабрь 2026, НДС на странице не указан).
+# GigaChat-2 там нет, для него цены последних пакетов для физлиц с 01.09.2026 (с НДС, одна цена на все токены):
 # Lite 1300 руб. за 20 млн, Pro 1500 руб. за 3 млн, Max 1950 руб. за 3 млн.
-# https://developers.sber.ru/docs/ru/gigachat/tariffs/individual-tariffs
-PRICES = {"GigaChat-2": 0.065, "GigaChat-2-Pro": 0.5, "GigaChat-2-Max": 0.65}
+# Модели без публичной цены (GigaChat-3-Ultra доступна только бесплатно) в словарь не входят: стоимость не считаем.
+PRICES = {
+    "GigaChat-2": (0.065, 0.065), "GigaChat-2-Pro": (0.5, 0.5), "GigaChat-2-Max": (0.65, 0.65),
+    "GigaChat-3-Pro": (0.07303, 0.17639),
+}
 
 
 class GigaChatProvider:
     sends_data_out = True  # тексты клиентов уходят на серверы Сбера
 
     def __init__(self, model: str = "GigaChat-2", scope: str = "GIGACHAT_API_PERS"):
-        self.auth_key = os.environ.get("GIGACHAT_AUTH_KEY")
+        # ключ часто копируют вместе со словом Basic из примера запроса в кабинете
+        self.auth_key = os.environ.get("GIGACHAT_AUTH_KEY", "").strip().removeprefix("Basic ").strip()
         if not self.auth_key:
             raise RuntimeError("Задайте переменную окружения GIGACHAT_AUTH_KEY (ключ авторизации из личного кабинета GigaChat API)")
         self.model, self.scope = model, scope
-        self.price_per_1k_tokens = PRICES[model]
+        self.price = PRICES.get(model)
         self.tokens_used = 0
+        self.rub_spent = 0.0 if self.price else None
         self.ssl = ssl.create_default_context(cafile=Path(__file__).with_name("russian_trusted_root_ca.pem"))
         self.token, self.token_expires = None, 0.0
 
@@ -45,7 +53,10 @@ class GigaChatProvider:
             "Authorization": f"Bearer {self._access_token()}",
             "Content-Type": "application/json",
         })
-        self.tokens_used += data["usage"]["total_tokens"]
+        usage = data["usage"]
+        self.tokens_used += usage["total_tokens"]
+        if self.price:
+            self.rub_spent += (usage["prompt_tokens"] * self.price[0] + usage["completion_tokens"] * self.price[1]) / 1000
         return data["choices"][0]["message"]["content"]
 
     def _access_token(self) -> str:
