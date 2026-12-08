@@ -1,0 +1,62 @@
+{
+  "None": {
+    "intent": {
+      "delta": 0.02,
+      "ci95": [
+        -0.0363,
+        0.0806
+      ],
+      "mcnemar_p": 0.6875,
+      "non_inferior": true
+    },
+    "outcome": {
+      "delta": 0.05,
+      "ci95": [
+        -0.0126,
+        0.1196
+      ],
+      "mcnemar_p": 0.1797,
+      "non_inferior": false
+    }
+  },
+  "real": {
+    "intent": {
+      "delta": -0.1,
+      "ci95": [
+        -0.4335,
+        0.2572
+      ],
+      "mcnemar_p": 1.0,
+      "non_inferior": false
+    },
+    "outcome": {
+      "delta": -0.1,
+      "ci95": [
+        -0.4335,
+        0.2572
+      ],
+      "mcnemar_p": 1.0,
+      "non_inferior": false
+    }
+  },
+  "synthetic": {
+    "intent": {
+      "delta": 0.0333,
+      "ci95": [
+        -0.0131,
+        0.0935
+      ],
+      "mcnemar_p": 0.25,
+      "non_inferior": true
+    },
+    "outcome": {
+      "delta": 0.0667,
+      "ci95": [
+        0.0123,
+        0.1379
+      ],
+      "mcnemar_p": 0.0312,
+      "non_inferior": false
+    }
+  }
+}

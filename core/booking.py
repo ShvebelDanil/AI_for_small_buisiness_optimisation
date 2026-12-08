@@ -64,7 +64,8 @@ def booking_agent(llm: LLMProvider, storage: Storage, profile: dict, state: dict
     for key in [key for key in required if fields_cfg[key].get("check")]:
         named = key in values or (key not in known and described_something)
         if named and data.get(fields_cfg[key]["check"]) in (False, "false"):
-            values.pop(key, None)
+            # Отказ пишем в базу: так осознанный отказ отличается от сбоя, после которого записи тоже нет
+            storage.add_record("refusal", {"reason": f"{key}_invalid", key: values.pop(key, None) or data.get(key), "text": text})
             problem = messages[f"{key}_invalid"]
     rejected = problem is not None
     if rejected:  # описание поломки относилось к отклоненному устройству, для другого устройства оно не годится

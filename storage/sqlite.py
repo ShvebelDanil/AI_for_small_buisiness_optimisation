@@ -7,7 +7,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, state TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS records (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind TEXT NOT NULL,          -- booking | complaint
+    kind TEXT NOT NULL,          -- booking | complaint | refusal | status_request | handoff
     created_at TEXT NOT NULL,
     data TEXT NOT NULL           -- JSON: набор полей задает конфиг бизнеса
 );

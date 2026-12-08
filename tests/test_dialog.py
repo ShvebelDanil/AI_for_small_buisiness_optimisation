@@ -210,6 +210,7 @@ bot, storage = make("status")
 storage.add_order(1542, "ноутбук Asus", "в ремонте")
 assert "номер заказа" in bot.handle("s3", "что с моим ноутбуком?")
 assert bot.handle("s3", "1542") == "Заказ №1542 (ноутбук Asus): в ремонте."
+assert storage.get_records("status_request")[-1] == {"id": storage.get_records("status_request")[-1]["id"], "order": 1542, "status": "в ремонте"}
 bot, storage = make("status")
 storage.add_order(87, "кофемашина", "готов к выдаче")
 assert bot.handle("s4", "сдавал 13 ноября, квитанция 87") == "Здравствуйте! Заказ №87 (кофемашина): готов к выдаче."
@@ -243,11 +244,14 @@ assert bot.handle("d1", "бейсбольный мячик сдулся") == (
     "Здравствуйте! К сожалению, такое мы не ремонтируем. Чиним смартфоны, ноутбуки, планшеты, телевизоры и бытовую технику. "
     "Какое устройство нужно посмотреть?")
 assert "device" not in storage.load_session("d1")["fields"]
+# отказ лежит в базе с причиной: скрипт эксперимента отличит его от сбоя, после которого записи тоже нет
+assert [(r["reason"], r["device"]) for r in storage.get_records("refusal")] == [("device_invalid", "мяч")]
 assert bot.handle("d1", "тогда духовка, не греет").startswith("Возможно, тэн.")
 bot, storage = make("booking", '{"device": null, "device_supported": false, "problem": "порвалась по шву"}',
                     "booking", '{"device": null, "device_supported": false, "problem": null}')
 assert "такое мы не ремонтируем" in bot.handle("d2", "куртка порвалась по шву")
 assert bot.handle("d3", "Хочу записаться на диагностику") == "Здравствуйте! Какое устройство нужно посмотреть?"  # ничего не описано: не отказываем
+assert len(storage.get_records("refusal")) == 1  # отказ только за куртку, на "хочу записаться" отказа нет
 
 # Свободное время считает код: занятый час пропадает из списка, второго клиента на него не записываем
 bot, storage = make("other", "booking", '{"device": "тв", "problem": "полосы", "date_words": "завтра", "time_words": "в 12", "time": "12:00"}', "Ок.",

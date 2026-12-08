@@ -22,12 +22,14 @@ def status_agent(llm: LLMProvider, storage: Storage, profile: dict, state: dict,
     for number in numbers:
         order = storage.get_order(number)
         if order:
+            storage.add_record("status_request", {"order": number, "status": order["status"]})  # журнал: на какой заказ ответили
             return messages["order_status"].format(**order), True
 
     state["tries"] = state.get("tries", 0) + 1
     if state["tries"] > MAX_TRIES:
         storage.add_record("handoff", {"text": text})  # чтобы обещание "передал администратору" было правдой
         return messages["handoff"], True
+    state["asking"] = "order"  # по этому полю скрипт эксперимента понимает, что спросил бот
     return messages["order_not_found" if numbers else "ask_order"], False
 
 
@@ -42,6 +44,7 @@ def complaint_agent(llm: LLMProvider, storage: Storage, profile: dict, state: di
         return messages["complaint_done"].format(id=record_id), True
     if len(said) >= MAX_COMPLAINT_TRIES:
         return messages["complaint_unclear"], True
+    state["asking"] = "details"  # для скрипта эксперимента: бот просит подробности
     return messages["complaint_details" if len(said) == 1 else "complaint_more"], False
 
 

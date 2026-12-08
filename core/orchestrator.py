@@ -26,6 +26,7 @@ class Orchestrator:
         if unknown:
             raise ValueError(f"В конфиге есть типы обращений без агента: {unknown}")
         self.llm, self.storage, self.profile, self.clock = llm, storage, profile, clock
+        self.last_intent = None  # последний ответ классификатора как есть (None, если не разобрали): для журнала и эксперимента
 
     def handle(self, session_id: str, text: str) -> str:
         state = self.storage.load_session(session_id)
@@ -33,7 +34,8 @@ class Orchestrator:
         state = state or {}
         if "agent" not in state:
             # непонятный ответ классификатора не тупик: отвечаем как на общий вопрос
-            state["agent"] = classify(self.llm, self.profile, text, has_booking=bool(state.get("bookings"))) or "other"
+            self.last_intent = classify(self.llm, self.profile, text, has_booking=bool(state.get("bookings")))
+            state["agent"] = self.last_intent or "other"
         # ponytail: клиент не может сменить тему посреди записи (только отменить ее);
         # если это будет мешать, переклассифицировать каждое сообщение
         agent = state["agent"]

@@ -10,7 +10,8 @@ class Storage(Protocol):
     def save_session(self, session_id: str, state: dict) -> None: ...
 
     def add_record(self, kind: str, data: dict) -> int:
-        """Сохраняет запись на диагностику ("booking"), жалобу ("complaint") или вопрос для человека ("handoff"), возвращает номер."""
+        """Сохраняет запись на диагностику ("booking"), жалобу ("complaint"), вопрос для человека ("handoff"),
+        отказ в записи ("refusal") или ответ о статусе заказа ("status_request"), возвращает номер."""
         ...
 
     def get_records(self, kind: str) -> list[dict]:
